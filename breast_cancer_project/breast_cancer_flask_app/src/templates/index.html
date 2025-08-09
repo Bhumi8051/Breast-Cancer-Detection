@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Breast Cancer Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>Breast Cancer Prediction</h1>
+    <form id="predictionForm">
+        <div id="featureInputs"></div>
+        <button type="submit">Predict</button>
+    </form>
+    <h2 id="result"></h2>
+</div>
+
+<script>
+    const featureNames = [
+        "radius_mean", "texture_mean", "perimeter_mean", "area_mean",
+        "smoothness_mean", "compactness_mean", "concavity_mean", "concave points_mean",
+        "symmetry_mean", "fractal_dimension_mean", "radius_se", "texture_se",
+        "perimeter_se", "area_se", "smoothness_se", "compactness_se",
+        "concavity_se", "concave points_se", "symmetry_se", "fractal_dimension_se",
+        "radius_worst", "texture_worst", "perimeter_worst", "area_worst",
+        "smoothness_worst", "compactness_worst", "concavity_worst", "concave points_worst",
+        "symmetry_worst", "fractal_dimension_worst"
+    ];
+
+    const container = document.getElementById("featureInputs");
+    featureNames.forEach(name => {
+        const input = document.createElement("input");
+        input.type = "number";
+        input.step = "any";
+        input.placeholder = name;
+        input.required = true;
+        container.appendChild(input);
+        container.appendChild(document.createElement("br"));
+    });
+
+    document.getElementById("predictionForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const inputs = container.querySelectorAll("input");
+        const values = Array.from(inputs).map(i => parseFloat(i.value));
+
+        const res = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ features: values })
+        });
+
+        const data = await res.json();
+        document.getElementById("result").innerText = data.prediction || data.error;
+    });
+</script>
+</body>
+</html>
